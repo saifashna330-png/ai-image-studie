@@ -1,0 +1,9 @@
+{
+  "name": "AI Image Studio",
+  "short_name": "Image Studio",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "description": "Android AI Image Studio PWA"
+}
