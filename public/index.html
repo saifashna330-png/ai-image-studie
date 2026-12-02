@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Image Studio</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; }
+    .box { max-width: 640px; margin: 0 auto; background: #1e293b; padding: 16px; border-radius: 12px; }
+    textarea, select, button { width: 100%; margin-top: 10px; padding: 10px; border-radius: 8px; border: 1px solid #334155; box-sizing: border-box; font-size: 16px; }
+    textarea { background: #0f172a; color: #fff; min-height: 90px; }
+    select { background: #0f172a; color: #fff; }
+    button { background: #22c55e; color: #052e16; font-weight: 700; border: none; cursor: pointer; }
+    img { width: 100%; margin-top: 16px; border-radius: 10px; display: none; }
+    .status { margin-top: 10px; font-size: 14px; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>AI Image Studio</h2>
+    <textarea id="prompt" placeholder="Describe your image..."></textarea>
+    <select id="model">
+      <option value="flux">Flux (Fast / Quality)</option>
+      <option value="turbo">Turbo</option>
+    </select>
+    <button id="genBtn">Generate Image</button>
+    <div class="status" id="status">Ready</div>
+    <img id="resultImg" alt="Generated Image" />
+  </div>
+
+  <script>
+    const promptEl = document.getElementById("prompt");
+    const modelEl = document.getElementById("model");
+    const genBtn = document.getElementById("genBtn");
+    const statusEl = document.getElementById("status");
+    const resultImg = document.getElementById("resultImg");
+
+    // Change SERVER_URL to your deployed backend URL when hosting online
+    const SERVER_URL = "";
+
+    genBtn.addEventListener("click", async () => {
+      const prompt = promptEl.value.trim();
+      if (!prompt) {
+        statusEl.textContent = "Please enter a prompt first.";
+        return;
+      }
+
+      genBtn.disabled = true;
+      statusEl.textContent = "Generating image...";
+      resultImg.style.display = "none";
+
+      try {
+        const model = modelEl.value;
+        const url = `${SERVER_URL}/api/generate?prompt=${encodeURIComponent(prompt)}&model=${encodeURIComponent(model)}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Generation failed");
+        const blob = await res.blob();
+        resultImg.src = URL.createObjectURL(blob);
+        resultImg.style.display = "block";
+        statusEl.textContent = "Done!";
+      } catch (err) {
+        statusEl.textContent = "Error: " + err.message;
+      } finally {
+        genBtn.disabled = false;
+      }
+    });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
